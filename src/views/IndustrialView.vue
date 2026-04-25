@@ -122,12 +122,18 @@ const acknowledgeAlarm = (alarmId) => {
 
 // 动画帧ID
 let animationFrameId = null
+// 时间计数器
+let timeCounter = 0
 
 /**
  * 动画循环
  */
-const animate = () => {
-  dataManager.update(0.016)
+const animate = (timestamp) => {
+  // 限制数据更新频率，每16ms更新一次（约60fps）
+  if (timestamp - timeCounter > 16) {
+    dataManager.update(0.016)
+    timeCounter = timestamp
+  }
   animationFrameId = requestAnimationFrame(animate)
 }
 
@@ -137,7 +143,7 @@ const animate = () => {
 onMounted(async () => {
   await dataManager.initialize()
   alarms.value = dataManager.getAlarms()
-  animate()
+  animationFrameId = requestAnimationFrame(animate)
 })
 
 /**

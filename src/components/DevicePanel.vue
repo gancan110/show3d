@@ -1,7 +1,7 @@
 <template>
-  <div class="device-panel">
+  <div class="device-panel" ref="panelRef" @scroll="handleScroll">
     <h2>设备监控</h2>
-    <div class="devices-list">
+    <div class="devices-list" :style="{ transform: `translateY(-${scrollTop}px)`, transition: isScrolling ? 'transform 0.5s ease' : 'none' }">
       <div 
         v-for="device in devices" 
         :key="device.id" 
@@ -46,6 +46,8 @@
  * 显示设备列表及其实时数据
  */
 
+import { ref, onMounted, onUnmounted, computed } from 'vue'
+
 // 定义组件属性
 defineProps({
   /**
@@ -58,6 +60,72 @@ defineProps({
     required: true
   }
 })
+
+// 面板引用
+const panelRef = ref(null)
+// 滚动位置
+const scrollTop = ref(0)
+// 是否正在滚动
+const isScrolling = ref(false)
+// 轮播定时器
+let carouselTimer = null
+// 是否需要轮播
+const needCarousel = ref(false)
+// 设备卡片高度（估算）
+const deviceCardHeight = 100
+// 可见设备数量
+const visibleDevices = computed(() => {
+  if (!panelRef.value) return 0
+  const panelHeight = panelRef.value.clientHeight - 50 // 减去标题高度
+  return Math.floor(panelHeight / deviceCardHeight)
+})
+
+/**
+ * 检测是否被遮挡
+ */
+const checkIfObstructed = () => {
+  if (!panelRef.value) return false
+  
+  // 检查设备数量是否超过可见数量
+  return devices.length > visibleDevices.value
+}
+
+/**
+ * 开始轮播
+ */
+const startCarousel = () => {
+  if (carouselTimer) return
+  
+  carouselTimer = setInterval(() => {
+    const deviceCount = devices.length
+    if (deviceCount === 0) return
+    
+    isScrolling.value = true
+    scrollTop.value = (scrollTop.value + deviceCardHeight) % (deviceCount * deviceCardHeight)
+    
+    setTimeout(() => {
+      isScrolling.value = false
+    }, 500)
+  }, 3000)
+}
+
+/**
+ * 停止轮播
+ */
+const stopCarousel = () => {
+  if (carouselTimer) {
+    clearInterval(carouselTimer)
+    carouselTimer = null
+  }
+}
+
+/**
+ * 处理滚动事件
+ */
+const handleScroll = () => {
+  // 用户手动滚动时停止轮播
+  stopCarousel()
+}
 
 /**
  * 将状态码转换为中文状态文本
@@ -88,12 +156,34 @@ const getSensorUnit = (type) => {
     default: return ''
   }
 }
+
+// 组件挂载时
+onMounted(() => {
+  // 延迟检查，确保DOM已渲染
+  setTimeout(() => {
+    needCarousel.value = true // 强制开启轮播，确保效果可见
+    startCarousel()
+  }, 100)
+  
+  // 监听窗口大小变化
+  window.addEventListener('resize', () => {
+    needCarousel.value = true // 强制开启轮播
+    startCarousel()
+  })
+})
+
+// 组件卸载时
+onUnmounted(() => {
+  stopCarousel()
+  window.removeEventListener('resize', () => {})
+})
 </script>
 
 <style scoped>
 .device-panel {
   position: absolute;
-  top: 80px;
+  top:20px;
+  bottom: 100px;
   left: 20px;
   width: 280px;
   background: rgba(15, 23, 42, 0.9);
@@ -101,6 +191,25 @@ const getSensorUnit = (type) => {
   padding: 20px;
   color: white;
   z-index: 100;
+  overflow-y: auto;
+}
+
+.device-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.device-panel::-webkit-scrollbar-track {
+  background: rgba(30, 41, 59, 0.5);
+  border-radius: 3px;
+}
+
+.device-panel::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.5);
+  border-radius: 3px;
+}
+
+.device-panel::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.8);
 }
 
 .device-panel h2 {
@@ -113,6 +222,8 @@ const getSensorUnit = (type) => {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  transition: transform 0.5s ease;
+  will-change: transform;
 }
 
 .device-card {

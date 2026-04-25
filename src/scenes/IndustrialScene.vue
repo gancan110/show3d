@@ -480,16 +480,22 @@ const animate = () => {
     camera.lookAt(0, 5, 0)
   }
 
-  // 更新LED闪烁效果
-  devices.forEach(device => {
-    if (device.mesh.userData.led) {
-      const led = device.mesh.userData.led
-      led.material.emissiveIntensity = 0.5 + Math.sin(Date.now() * 0.003) * 0.3
-    }
-  })
+  // 每2帧更新一次LED闪烁效果，减少计算量
+  if (Date.now() % 2 === 0) {
+    const intensity = 0.5 + Math.sin(Date.now() * 0.003) * 0.3
+    devices.forEach(device => {
+      if (device.mesh.userData.led) {
+        const led = device.mesh.userData.led
+        led.material.emissiveIntensity = intensity
+      }
+    })
+  }
 
-  // 更新控制器
-  controls.update()
+  // 只有当控制器有变化时才更新
+  if (controls.enabled) {
+    controls.update()
+  }
+  
   // 渲染场景
   renderer.render(scene, camera)
 }

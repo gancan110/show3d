@@ -150,7 +150,8 @@ const createWaterSurface = () => {
     transparent: true,
     opacity: 0.8,
     roughness: 0.1,
-    metalness: 0.8
+    metalness: 0.8,
+    depthWrite: false
   })
   const water = new THREE.Mesh(waterGeometry, waterMaterial)
   water.rotation.x = -Math.PI / 2
@@ -164,12 +165,19 @@ const createWaterSurface = () => {
     color: 0x1e6f9f,
     transparent: true,
     opacity: 0.3,
-    roughness: 0.9
+    roughness: 0.9,
+    depthWrite: false
   })
   const waterReflect = new THREE.Mesh(waterReflectGeometry, waterReflectMaterial)
   waterReflect.rotation.x = -Math.PI / 2
-  waterReflect.position.y = 0
+  waterReflect.position.y = 0.01
+  waterReflect.receiveShadow = false
   scene.add(waterReflect)
+
+  // 存储水面对象用于动画
+  water.userData.isWater = true
+  waterReflect.userData.isWater = true
+  scene.userData.waterObjects = [water, waterReflect]
 }
 
 /**
@@ -385,33 +393,57 @@ const handleResize = () => {
 const animate = () => {
   animationFrameId = requestAnimationFrame(animate)
 
-  peaches.forEach((peach, index) => {
-    peach.rotation.y += 0.005
-    peach.position.y = peach.position.y + Math.sin(Date.now() * 0.001 + index) * 0.002
-  })
+  // 每2帧更新一次桃子动画，减少计算量
+  if (Date.now() % 2 === 0) {
+    const time = Date.now() * 0.001
+    peaches.forEach((peach, index) => {
+      peach.rotation.y += 0.005
+      peach.position.y = peach.position.y + Math.sin(time + index) * 0.002
+    })
 
-  scene.children.forEach(child => {
-    if (child instanceof THREE.Points && child.userData.velocities) {
-      const positions = child.geometry.attributes.position.array
-      const velocities = child.userData.velocities
-
-      for (let i = 0; i < positions.length / 3; i++) {
-        positions[i * 3] += velocities[i * 3]
-        positions[i * 3 + 1] += velocities[i * 3 + 1]
-        positions[i * 3 + 2] += velocities[i * 3 + 2]
-
-        if (positions[i * 3 + 1] < 0) {
-          positions[i * 3] = (Math.random() - 0.5) * 10
-          positions[i * 3 + 1] = 2
-          positions[i * 3 + 2] = (Math.random() - 0.5) * 10
+    // 水面动画效果
+    if (scene.userData.waterObjects) {
+      scene.userData.waterObjects.forEach((water, index) => {
+        if (water.geometry && water.geometry.attributes.position) {
+          const positions = water.geometry.attributes.position.array
+          for (let i = 0; i < positions.length; i += 3) {
+            // 简单的波动效果，避免闪屏
+            positions[i + 1] = Math.sin(positions[i] * 0.1 + time + index) * 0.01 + 
+                             Math.sin(positions[i + 2] * 0.1 + time + index) * 0.01
+          }
+          water.geometry.attributes.position.needsUpdate = true
         }
-      }
-
-      child.geometry.attributes.position.needsUpdate = true
+      })
     }
-  })
 
-  controls.update()
+    // 粒子动画
+    scene.children.forEach(child => {
+      if (child instanceof THREE.Points && child.userData.velocities) {
+        const positions = child.geometry.attributes.position.array
+        const velocities = child.userData.velocities
+
+        for (let i = 0; i < positions.length / 3; i++) {
+          positions[i * 3] += velocities[i * 3]
+          positions[i * 3 + 1] += velocities[i * 3 + 1]
+          positions[i * 3 + 2] += velocities[i * 3 + 2]
+
+          if (positions[i * 3 + 1] < 0) {
+            positions[i * 3] = (Math.random() - 0.5) * 10
+            positions[i * 3 + 1] = 2
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 10
+          }
+        }
+
+        child.geometry.attributes.position.needsUpdate = true
+      }
+    })
+  }
+
+  // 只有当控制器有变化时才更新
+  if (controls.enabled) {
+    controls.update()
+  }
+  
   renderer.render(scene, camera)
 }
 
