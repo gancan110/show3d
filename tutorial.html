@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Three.js 入门教程</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a0a0f; color: #e2e8f0; line-height: 1.6; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    h1 { color: #06b6d4; margin-bottom: 20px; font-size: 2.5rem; }
+    h2 { color: #38bdf8; margin: 30px 0 15px; padding-bottom: 10px; border-bottom: 2px solid #1e293b; }
+    h3 { color: #a5b4fc; margin: 20px 0 10px; }
+    p { margin-bottom: 15px; color: #cbd5e1; }
+    code { background: #1e293b; padding: 2px 6px; border-radius: 4px; font-family: 'Fira Code', monospace; color: #fcd34d; }
+    pre { background: #0f172a; border-radius: 8px; padding: 15px; overflow-x: auto; margin: 15px 0; border: 1px solid #1e293b; }
+    pre code { background: transparent; padding: 0; color: #e2e8f0; }
+    .note { background: rgba(6, 182, 212, 0.1); border-left: 4px solid #06b6d4; padding: 15px; margin: 15px 0; border-radius: 0 8px 8px 0; }
+    .warning { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 15px; margin: 15px 0; border-radius: 0 8px 8px 0; }
+    .example-box { background: #0f172a; border-radius: 12px; padding: 20px; margin: 20px 0; }
+    .demo-container { width: 100%; height: 300px; border: 2px solid #1e293b; border-radius: 8px; margin: 15px 0; position: relative; overflow: hidden; }
+    .btn { background: #1e40af; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; margin: 5px; transition: background 0.3s; }
+    .btn:hover { background: #1e3a8a; }
+    .btn.active { background: #06b6d4; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+    .tab { padding: 10px 20px; background: #1e293b; border: none; border-radius: 8px; color: white; cursor: pointer; transition: all 0.3s; }
+    .tab.active { background: #06b6d4; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .concept-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+    .concept-card { background: #0f172a; padding: 20px; border-radius: 12px; border: 1px solid #1e293b; }
+    .concept-card h4 { color: #38bdf8; margin-bottom: 10px; }
+    .concept-card p { font-size: 14px; color: #94a3b8; }
+    .list { margin-left: 20px; margin-bottom: 15px; }
+    .list li { color: #cbd5e1; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚀 Three.js 入门教程</h1>
+    
+    <p>Three.js 是一个强大的 JavaScript 3D库，让你可以在浏览器中轻松创建和展示3D图形。本教程将带你从基础到实践，掌握Three.js的核心概念。</p>
+    
+    <div class="concept-box">
+      <div class="concept-card">
+        <h4>🎯 场景 (Scene)</h4>
+        <p>3D世界的容器，所有对象都在这里渲染</p>
+      </div>
+      <div class="concept-card">
+        <h4>📷 相机 (Camera)</h4>
+        <p>决定从哪个角度观察场景</p>
+      </div>
+      <div class="concept-card">
+        <h4>🖼️ 渲染器 (Renderer)</h4>
+        <p>将场景绘制到HTML页面上</p>
+      </div>
+      <div class="concept-card">
+        <h4>🧊 几何体 (Geometry)</h4>
+        <p>3D物体的形状定义</p>
+      </div>
+      <div class="concept-card">
+        <h4>🎨 材质 (Material)</h4>
+        <p>物体的外观（颜色、纹理、光泽）</p>
+      </div>
+      <div class="concept-card">
+        <h4>💡 光照 (Light)</h4>
+        <p>照亮场景，产生真实感</p>
+      </div>
+    </div>
+
+    <h2>1. 基础设置</h2>
+    <p>首先，我们需要在HTML中引入Three.js库，并创建基本的页面结构。</p>
+    
+    <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;Three.js 基础示例&lt;/title&gt;
+  &lt;style&gt;
+    body { margin: 0; }
+    canvas { display: block; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;script type="module"&gt;
+    // 导入Three.js
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    
+    // 后续代码...
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+    <h2>2. 创建场景、相机和渲染器</h2>
+    <p>这是Three.js的三大核心组件，任何Three.js应用都需要它们。</p>
+    
+    <pre><code>// 1. 创建场景
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0a1a); // 设置背景色
+
+// 2. 创建相机
+// PerspectiveCamera(视角, 宽高比, 近裁剪面, 远裁剪面)
+const camera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+);
+camera.position.z = 5; // 将相机向后移动5个单位
+
+// 3. 创建渲染器
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio); // 适配高分辨率屏幕
+document.body.appendChild(renderer.domElement);
+
+// 响应窗口大小变化
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});</code></pre>
+
+    <h2>3. 创建3D物体</h2>
+    <p>3D物体由几何体(Geometry)和材质(Material)组成，组合成网格(Mesh)对象。</p>
+    
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('geometry')">几何体</button>
+      <button class="tab" onclick="showTab('material')">材质</button>
+      <button class="tab" onclick="showTab('mesh')">网格</button>
+    </div>
+    
+    <div id="geometry" class="tab-content active">
+      <h3>常见几何体</h3>
+      <pre><code>// 立方体
+const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
+
+// 球体
+const sphereGeometry = new THREE.SphereGeometry(1, 32, 32);
+
+// 圆柱体
+const cylinderGeometry = new THREE.CylinderGeometry(1, 1, 2, 32);
+
+// 圆锥体
+const coneGeometry = new THREE.ConeGeometry(1, 2, 32);
+
+// 圆环
+const torusGeometry = new THREE.TorusGeometry(1, 0.3, 16, 100);
+
+// 平面
+const planeGeometry = new THREE.PlaneGeometry(5, 5);</code></pre>
+    </div>
+    
+    <div id="material" class="tab-content">
+      <h3>常见材质</h3>
+      <pre><code>// 基础材质（不受光照影响）
+const basicMaterial = new THREE.MeshBasicMaterial({ 
+  color: 0x06b6d4 
+});
+
+// 漫反射材质（受光照影响）
+const lambertMaterial = new THREE.MeshLambertMaterial({ 
+  color: 0x1e40af,
+  transparent: true,
+  opacity: 0.8
+});
+
+// 高光材质（有镜面反射效果）
+const phongMaterial = new THREE.MeshPhongMaterial({ 
+  color: 0xf59e0b,
+  shininess: 100,
+  specular: 0xffffff
+});
+
+// 物理材质（最真实的光照效果）
+const standardMaterial = new THREE.MeshStandardMaterial({ 
+  color: 0x22c55e,
+  roughness: 0.5,
+  metalness: 0.8
+});</code></pre>
+    </div>
+    
+    <div id="mesh" class="tab-content">
+      <h3>创建网格对象</h3>
+      <pre><code>// 将几何体和材质组合成网格
+const geometry = new THREE.BoxGeometry(1, 1, 1);
+const material = new THREE.MeshStandardMaterial({ 
+  color: 0x06b6d4 
+});
+const cube = new THREE.Mesh(geometry, material);
+
+// 将网格添加到场景中
+scene.add(cube);
+
+// 位置、旋转、缩放
+cube.position.set(0, 1, 0);     // 设置位置
+cube.rotation.x = Math.PI / 4;  // 设置旋转
+cube.scale.set(2, 1, 1);        // 设置缩放</code></pre>
+    </div>
+
+    <h2>4. 添加光照</h2>
+    <p>光照是3D场景真实感的关键，Three.js提供多种光源类型。</p>
+    
+    <pre><code>// 环境光（均匀照亮整个场景）
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+scene.add(ambientLight);
+
+// 方向光（模拟太阳光）
+const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+directionalLight.position.set(5, 10, 5);
+directionalLight.castShadow = true; // 开启阴影
+scene.add(directionalLight);
+
+// 点光源（向四周发射光线）
+const pointLight = new THREE.PointLight(0x06b6d4, 1, 100);
+pointLight.position.set(-5, 5, 5);
+scene.add(pointLight);
+
+// 聚光灯（锥形光束）
+const spotLight = new THREE.SpotLight(0xf59e0b, 1);
+spotLight.position.set(0, 10, 0);
+spotLight.angle = Math.PI / 6; // 光束角度
+scene.add(spotLight);</code></pre>
+
+    <h2>5. 添加动画</h2>
+    <p>使用requestAnimationFrame创建流畅的动画效果。</p>
+    
+    <pre><code>// 动画循环函数
+function animate() {
+  requestAnimationFrame(animate);
+  
+  // 让立方体旋转
+  cube.rotation.x += 0.01;
+  cube.rotation.y += 0.01;
+  
+  // 更新控制器（如果使用OrbitControls）
+  // controls.update();
+  
+  // 渲染场景
+  renderer.render(scene, camera);
+}
+
+// 启动动画
+animate();</code></pre>
+
+    <div class="demo-container" id="demo1">
+      <canvas id="canvas1"></canvas>
+    </div>
+    <div>
+      <button class="btn" onclick="toggleAnimation()">
+        {{ isAnimating ? '暂停' : '播放' }}动画
+      </button>
+      <button class="btn" onclick="changeShape('cube')">立方体</button>
+      <button class="btn" onclick="changeShape('sphere')">球体</button>
+      <button class="btn" onclick="changeShape('torus')">圆环</button>
+    </div>
+
+    <h2>6. 添加交互控制</h2>
+    <p>使用OrbitControls让用户可以交互操作3D场景。</p>
+    
+    <pre><code>// 导入控制器
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+// 创建控制器
+const controls = new OrbitControls(camera, renderer.domElement);
+
+// 控制器配置
+controls.enableDamping = true;          // 启用阻尼效果
+controls.dampingFactor = 0.05;          // 阻尼系数
+controls.maxPolarAngle = Math.PI / 2;   // 最大垂直角度
+controls.minDistance = 2;               // 最近距离
+controls.maxDistance = 10;              // 最远距离</code></pre>
+
+    <h2>7. 完整示例：3D立方体场景</h2>
+    <p>将以上所有知识整合，创建一个完整的Three.js应用。</p>
+    
+    <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;Three.js 完整示例&lt;/title&gt;
+  &lt;style&gt;
+    body { margin: 0; overflow: hidden; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;script type="module"&gt;
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+    // 场景
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0a1a);
+    scene.fog = new THREE.Fog(0x0a0a1a, 10, 50);
+
+    // 相机
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(5, 5, 5);
+
+    // 渲染器
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    // 控制器
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    // 光源
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+    scene.add(ambientLight);
+
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    directionalLight.position.set(10, 15, 10);
+    directionalLight.castShadow = true;
+    scene.add(directionalLight);
+
+    // 地面
+    const groundGeometry = new THREE.PlaneGeometry(30, 30);
+    const groundMaterial = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+    const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // 立方体
+    const cubeGeometry = new THREE.BoxGeometry(2, 2, 2);
+    const cubeMaterial = new THREE.MeshStandardMaterial({ 
+      color: 0x06b6d4,
+      metalness: 0.8,
+      roughness: 0.2
+    });
+    const cube = new THREE.Mesh(cubeGeometry, cubeMaterial);
+    cube.position.y = 1;
+    cube.castShadow = true;
+    scene.add(cube);
+
+    // 动画
+    function animate() {
+      requestAnimationFrame(animate);
+      cube.rotation.x += 0.01;
+      cube.rotation.y += 0.01;
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // 响应窗口变化
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+    <h2>8. 进阶技巧</h2>
+    
+    <h3>加载外部模型</h3>
+    <pre><code>// 导入GLTFLoader
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+// 创建加载器
+const loader = new GLTFLoader();
+
+// 加载GLB/GLTF模型
+loader.load(
+  'model.glb',
+  function (gltf) {
+    scene.add(gltf.scene);
+  },
+  function (xhr) {
+    console.log((xhr.loaded / xhr.total * 100) + '% loaded');
+  },
+  function (error) {
+    console.error('模型加载失败:', error);
+  }
+);</code></pre>
+
+    <h3>使用纹理</h3>
+    <pre><code>// 创建纹理加载器
+const textureLoader = new THREE.TextureLoader();
+
+// 加载纹理图片
+const texture = textureLoader.load('texture.jpg');
+
+// 应用到材质
+const material = new THREE.MeshStandardMaterial({
+  map: texture,        // 颜色纹理
+  roughnessMap: texture, // 粗糙度纹理
+  metalnessMap: texture  // 金属度纹理
+});</code></pre>
+
+    <h3>粒子系统</h3>
+    <pre><code>// 创建粒子几何体
+const particlesGeometry = new THREE.BufferGeometry();
+const particlesCount = 10000;
+const positions = new Float32Array(particlesCount * 3);
+
+for (let i = 0; i < particlesCount * 3; i++) {
+  positions[i] = (Math.random() - 0.5) * 100;
+}
+
+particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+// 创建粒子材质
+const particlesMaterial = new THREE.PointsMaterial({
+  size: 0.1,
+  color: 0x06b6d4,
+  transparent: true,
+  opacity: 0.8
+});
+
+// 创建粒子系统
+const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+scene.add(particles);</code></pre>
+
+    <div class="note">
+      <strong>💡 学习资源推荐：</strong><br>
+      - <a href="https://threejs.org/docs/" target="_blank" style="color:#06b6d4">Three.js 官方文档</a><br>
+      - <a href="https://threejs.org/examples/" target="_blank" style="color:#06b6d4">官方示例库</a><br>
+      - <a href="https://github.com/mrdoob/three.js" target="_blank" style="color:#06b6d4">GitHub 仓库</a>
+    </div>
+
+    <div class="warning">
+      <strong>⚠️ 性能提示：</strong><br>
+      - 减少场景中物体的数量<br>
+      - 使用LOD（细节层次）技术<br>
+      - 合理设置阴影分辨率<br>
+      - 使用instancing渲染大量相同物体
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    
+    let scene, camera, renderer, mesh;
+    let isAnimating = true;
+    
+    function initDemo() {
+      const container = document.getElementById('demo1');
+      const canvas = document.getElementById('canvas1');
+      
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0a0a1a);
+      
+      camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+      camera.position.z = 5;
+      
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+      scene.add(ambientLight);
+      
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      directionalLight.position.set(5, 5, 5);
+      scene.add(directionalLight);
+      
+      const geometry = new THREE.BoxGeometry(1.5, 1.5, 1.5);
+      const material = new THREE.MeshStandardMaterial({ color: 0x06b6d4, metalness: 0.8, roughness: 0.2 });
+      mesh = new THREE.Mesh(geometry, material);
+      scene.add(mesh);
+      
+      animate();
+      
+      window.addEventListener('resize', () => {
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+    }
+    
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      if (isAnimating && mesh) {
+        mesh.rotation.x += 0.01;
+        mesh.rotation.y += 0.01;
+      }
+      
+      renderer.render(scene, camera);
+    }
+    
+    function toggleAnimation() {
+      isAnimating = !isAnimating;
+    }
+    
+    function changeShape(type) {
+      if (!mesh) return;
+      
+      scene.remove(mesh);
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+      
+      let geometry;
+      switch (type) {
+        case 'sphere':
+          geometry = new THREE.SphereGeometry(0.8, 32, 32);
+          break;
+        case 'torus':
+          geometry = new THREE.TorusGeometry(0.8, 0.3, 16, 100);
+          break;
+        default:
+          geometry = new THREE.BoxGeometry(1.5, 1.5, 1.5);
+      }
+      
+      const material = new THREE.MeshStandardMaterial({ 
+        color: 0x06b6d4, 
+        metalness: 0.8, 
+        roughness: 0.2 
+      });
+      mesh = new THREE.Mesh(geometry, material);
+      scene.add(mesh);
+    }
+    
+    function showTab(id) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelector(`.tab[onclick="showTab('${id}')"]`).classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+    
+    initDemo();
+  </script>
+</body>
+</html>
